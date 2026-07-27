@@ -9,6 +9,7 @@ import { DistilledDevEnvironment } from "./dev-environment.js";
 import type { ServerHandle } from "./dev-server.js";
 import { resolveForwardedHost } from "./forwarded-host.js";
 import type { CloudflareVitePluginOptions } from "./plugin.js";
+import { resolveWorkerUrl } from "./request-url.js";
 import { handleWebSocket } from "./websockets.js";
 
 let context: Context.Context<RuntimeServices> | undefined;
@@ -106,7 +107,7 @@ export function dev(options: CloudflareVitePluginOptions): vite.Plugin {
       }
       return () => {
         server.middlewares.use((req, res) => {
-          const url = new URL(req.url ?? "/", address);
+          const url = resolveWorkerUrl(req, address);
           const request = NodeHttp.request(url, {
             method: req.method,
             headers: { ...req.headers, host: resolveForwardedHost(req.headers, url.host) },
